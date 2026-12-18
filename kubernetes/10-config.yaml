@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vrp-config
+  namespace: vrp
+data:
+  TIME_LIMIT: "60"
+  SEEDS: "5"
+  VRP_RESULTS_DIR: /data/results
+  VRP_PROCESSED_DIR: /data/processed
+---
+# Secret utile seulement avec un registre privé. Remplacez la valeur ; ne la commitez jamais.
+# Création conseillée :  kubectl -n vrp create secret docker-registry regcred \
+#   --docker-username=... --docker-password=... --docker-server=https://index.docker.io/v1/
+# (aucun secret n'est nécessaire pour le projet lui-même : pas de mot de passe applicatif)

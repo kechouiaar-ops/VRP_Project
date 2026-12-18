@@ -1,0 +1,40 @@
+# Développement local.
+#   docker compose up shiny                       dashboard sur http://localhost:3838
+#   docker compose run --rm python-tests          tests Python
+#   docker compose run --rm python-experiments    expériences complètes (long)
+name: vrp
+services:
+  python-tests:
+    build: { context: ., dockerfile: docker/python.Dockerfile }
+    image: vrp-python
+    working_dir: /app
+    command: ["python", "-m", "pytest", "-q", "tests"]
+    volumes:
+      - ./data/results:/app/data/results:ro
+      - ./data/processed:/app/data/processed:ro
+    profiles: ["jobs"]
+
+  python-experiments:
+    image: vrp-python
+    build: { context: ., dockerfile: docker/python.Dockerfile }
+    environment:
+      TIME_LIMIT: "${TIME_LIMIT:-60}"
+      SEEDS: "${SEEDS:-5}"
+    command: ["sh", "-c", "python main.py run --time $$TIME_LIMIT --seeds $$SEEDS && python reference.py 120 && python main.py summary"]
+    volumes:
+      - ./data/results:/app/data/results
+      - ./data/processed:/app/data/processed
+    profiles: ["jobs"]
+
+  shiny:
+    build: { context: ., dockerfile: docker/shiny.Dockerfile }
+    image: vrp-shiny
+    ports: ["3838:3838"]
+    volumes:
+      - ./data/results:/data/results:ro
+      - ./data/processed:/data/processed:ro
+    networks: [vrp-net]
+    restart: unless-stopped
+
+networks:
+  vrp-net: {}

@@ -1,0 +1,29 @@
+# Calculs Python (long : environ 45 min avec TIME_LIMIT=60).
+# Lancer :  kubectl apply -f kubernetes/30-python-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vrp-experiments
+  namespace: vrp
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: python
+          image: vrp-python:latest
+          imagePullPolicy: IfNotPresent
+          envFrom: [{ configMapRef: { name: vrp-config } }]
+          command: ["sh", "-c"]
+          args: ["python main.py run --time $TIME_LIMIT --seeds $SEEDS && python reference.py 120 && python main.py summary"]
+          resources:
+            requests: { cpu: "1", memory: 1Gi }
+            limits: { cpu: "2", memory: 3Gi }
+          volumeMounts:
+            - { name: data, mountPath: /app/data/results, subPath: results }
+            - { name: data, mountPath: /app/data/processed, subPath: processed }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: vrp-data }

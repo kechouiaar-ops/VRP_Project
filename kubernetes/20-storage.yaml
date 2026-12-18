@@ -1,0 +1,11 @@
+# Volume partagé : le Job Python y écrit, Shiny le lit.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vrp-data
+  namespace: vrp
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

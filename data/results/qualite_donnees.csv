@@ -1,0 +1,7 @@
+instance,points,clients,capacite,vehicules_min,coordonnees_dupliquees,valeurs_non_finies,x_min,x_max,y_min,y_max,demande_min,demande_max,demande_moyenne,demande_ecart_type,demande_totale,demandes_valides
+X501,501,500,13,39,0,0,0.0,910.0,0.0,1000.0,1,1,1.0,0.0,500,True
+X-n1001-k43,1001,1000,131,43,0,0,0.0,999.0,0.0,1000.0,1,10,5.557,2.862,5557,True
+X-n502-k39,502,501,13,39,0,0,0.0,910.0,0.0,1000.0,1,1,1.0,0.0,501,True
+mini8,9,8,16,3,0,0,2.0,997.0,45.0,965.0,1,10,5.875,2.803,47,True
+mini10,11,10,19,3,0,0,2.0,997.0,45.0,965.0,1,10,5.5,2.655,55,True
+mini12,13,12,20,3,0,0,2.0,997.0,45.0,973.0,1,10,5.0,2.739,60,True

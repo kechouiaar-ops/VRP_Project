@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vrp-shiny
+  namespace: vrp
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: vrp-shiny }
+  template:
+    metadata:
+      labels: { app: vrp-shiny }
+    spec:
+      containers:
+        - name: shiny
+          image: vrp-shiny:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 3838 }]
+          envFrom: [{ configMapRef: { name: vrp-config } }]
+          readinessProbe:
+            httpGet: { path: /, port: 3838 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 3838 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: data, mountPath: /data/results, subPath: results, readOnly: true }
+            - { name: data, mountPath: /data/processed, subPath: processed, readOnly: true }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: vrp-data }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vrp-shiny
+  namespace: vrp
+spec:
+  type: NodePort
+  selector: { app: vrp-shiny }
+  sessionAffinity: ClientIP      # Shiny garde l'état de session dans un pod
+  ports:
+    - { port: 80, targetPort: 3838, nodePort: 30838 }
