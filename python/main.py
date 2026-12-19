@@ -88,7 +88,8 @@ def run_one(inst, algorithm, seed=0, time_limit=60.0):
                 break
     if out is None:
         status = "arrêt_forcé_temps" if p.is_alive() else "échec_processus_mémoire_probable"
-        p.kill()
+        if p.is_alive():
+            p.kill()
         out = {"routes": [], "status": status}
     p.join()
     feasible = bool(out["routes"]) and not out.get("violations")

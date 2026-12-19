@@ -1,7 +1,20 @@
 # GitHub, Docker, Jenkins, Kubernetes
 
-Statut de ce que l'équipe a testé : **rien n'est validé tant que vous n'avez pas coché la dernière colonne.**
-Les fichiers ont été vérifiés statiquement (tests/test_infra.py), pas exécutés.
+Statut de ce que l'équipe a testé : **les configurations sont contrôlées statiquement ; aucun build Docker,
+pipeline Jenkins ni déploiement Kubernetes n'a été exécuté ici.**
+
+### État de validation et provenance des résultats
+- Le dépôt de projet est le dépôt Git situé à la racine `VRP_PROJECT` ; ne pas initialiser ni utiliser le dépôt parent vide.
+- Shiny considère une tournée comme courante seulement si ses métadonnées correspondent à une ligne de `data/results/resultats.csv`.
+  Les fichiers JSON orphelins restent conservés et sont présentés dans la table des archives, jamais comme résultats courants.
+- Les tableaux de comparaison affichent la machine issue de `resultats.csv`. Si une même instance combine plusieurs machines,
+  Shiny signale que les temps et mémoires ne sont pas strictement comparables. Les lignes brutes ne sont ni modifiées ni normalisées.
+- `matrices.csv` ne contient pas la machine d'exécution ; Shiny indique explicitement que cette provenance n'est pas renseignée.
+- Le pipeline copie `data/results` et `data/processed` existants vers le PVC avec `kubernetes/seed-results.sh` avant de créer Shiny.
+  Le script exige les deux CSV de résultats et les datasets X501 et X-n1001-k43, puis attribue les fichiers à l'UID 1000
+  utilisé par l'image Python. Il ne lance aucun calcul et ne supprime pas le contenu déjà présent.
+- Vérification locale sans solveur VRP : `python -m pytest -q tests/test_infra.py tests/test_shiny_contract.py`.
+  Les tests R de données sont : `Rscript -e "testthat::test_dir('shiny/tests/testthat')"`.
 
 ## 1. GitHub (15 min)
 ```bash

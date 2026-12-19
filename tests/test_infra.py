@@ -45,3 +45,23 @@ def test_jenkinsfile_references_existing_files():
     text = (ROOT / "Jenkinsfile").read_text()
     for f in re.findall(r"(?:-f )?((?:docker|kubernetes)/[\w.-]+\.(?:Dockerfile|yaml))", text):
         assert (ROOT / f).exists(), f
+
+
+def test_jenkins_initialise_le_volume_avant_deployer_shiny():
+    text = (ROOT / "Jenkinsfile").read_text()
+    pvc = text.index("kubernetes/20-storage.yaml")
+    seed = text.index("sh kubernetes/seed-results.sh")
+    deploy = text.index("kubernetes/40-shiny.yaml")
+    assert pvc < seed < deploy
+    script = (ROOT / "kubernetes" / "seed-results.sh").read_text()
+    for path in ("data/results/resultats.csv", "data/results/synthese.csv",
+                 "data/processed/X501.csv", "data/processed/X-n1001-k43.csv"):
+        assert path in script
+    assert "chown -R 1000:1000 /data/results /data/processed" in script
+
+
+def test_uid_du_job_python_aligne_sur_le_volume_kubernetes():
+    text = (ROOT / "docker" / "python.Dockerfile").read_text()
+    assert "useradd --uid 1000 -m vrp" in text
+    job = docs("kubernetes/30-python-job.yaml")[0]
+    assert job["spec"]["template"]["spec"]["securityContext"]["fsGroup"] == 1000

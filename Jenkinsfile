@@ -58,6 +58,7 @@ pipeline {
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
           sh 'kubectl apply -f kubernetes/00-namespace.yaml -f kubernetes/10-config.yaml -f kubernetes/20-storage.yaml'
+          sh 'sh kubernetes/seed-results.sh'
           sh 'sed "s#image: vrp-shiny:latest#image: ${PREFIX}vrp-shiny:${TAG}#" kubernetes/40-shiny.yaml | kubectl apply -f -'
           sh 'kubectl -n vrp rollout status deployment/vrp-shiny --timeout=180s'
         }
