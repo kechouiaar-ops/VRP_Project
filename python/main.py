@@ -10,10 +10,16 @@ import csv
 import json
 import multiprocessing as mp
 import platform
-import resource
 import statistics
 import time
 from pathlib import Path
+
+import psutil
+
+try:
+    import resource
+except ImportError:  # Windows
+    resource = None
 
 from vrp.instance import read_vrplib, subset, quality_report
 from vrp.distance import timed_matrix
@@ -36,6 +42,18 @@ ALGORITHMS = {
 STOCHASTIC = {"genetique", "tabou"}
 # Meilleures solutions connues (CVRPLIB). Pas de référence pour la version à 501 points.
 BKS = {"X-n502-k39": 69226, "X-n1001-k43": 72332}
+
+
+def peak_memory_mb():
+    if resource is not None:
+        peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        scale = 1024 if platform.system() == "Linux" else 1024 ** 2
+        return peak_rss / scale
+    memory = psutil.Process().memory_info()
+    peak_rss = getattr(memory, "peak_wset", None)
+    if peak_rss is None:
+        peak_rss = memory.rss
+    return peak_rss / (1024 ** 2)
 
 
 def find(name):
@@ -64,7 +82,7 @@ def _worker(queue, inst, algorithm, params):
     t = time.perf_counter()
     out = ALGORITHMS[algorithm](inst, d, **params)
     out["time_s"] = time.perf_counter() - t
-    out["peak_memory_MB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    out["peak_memory_MB"] = peak_memory_mb()
     if out["routes"]:
         out["distance"] = total_cost(out["routes"], d)
         out["route_distances"] = [route_cost(r, d) for r in out["routes"]]

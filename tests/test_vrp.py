@@ -1,6 +1,7 @@
 import itertools
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 import numpy as np
 import pytest
 
@@ -29,6 +30,16 @@ def test_lecture():
     inst = main.load_instances()
     assert inst["X501"].n_clients == 500
     assert inst["X-n1001-k43"].n_clients == 1000
+
+
+def test_mesure_memoire_pic_windows(monkeypatch):
+    peak_bytes = 24 * 1024 ** 2
+    process = SimpleNamespace(
+        memory_info=lambda: SimpleNamespace(peak_wset=peak_bytes))
+    monkeypatch.setattr(main, "resource", None)
+    monkeypatch.setattr(main.psutil, "Process", lambda: process)
+
+    assert main.peak_memory_mb() == 24
 
 
 def test_matrice():

@@ -53,11 +53,21 @@ def test_jenkins_initialise_le_volume_avant_deployer_shiny():
     seed = text.index("sh kubernetes/seed-results.sh")
     deploy = text.index("kubernetes/40-shiny.yaml")
     assert pvc < seed < deploy
+    assert "kubectl -n vrp exec deploy/vrp-shiny -- test -s /data/results/synthese.csv" in text
+
     script = (ROOT / "kubernetes" / "seed-results.sh").read_text()
     for path in ("data/results/resultats.csv", "data/results/synthese.csv",
                  "data/processed/X501.csv", "data/processed/X-n1001-k43.csv"):
         assert path in script
-    assert "chown -R 1000:1000 /data/results /data/processed" in script
+    assert 'RESULTS_SUBPATH="results-kubernetes"' in script
+    assert 'PROCESSED_SUBPATH="processed-kubernetes"' in script
+    assert 'chown -R 1000:1000 "$TARGET_RESULTS" "$TARGET_PROCESSED"' in script
+
+    job = docs("kubernetes/30-python-job.yaml")[0]
+    shiny_deploy = next(d for d in docs("kubernetes/40-shiny.yaml") if d["kind"] == "Deployment")
+    job_subpaths = {m["subPath"] for m in job["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]}
+    shiny_subpaths = {m["subPath"] for m in shiny_deploy["spec"]["template"]["spec"]["containers"][0]["volumeMounts"]}
+    assert job_subpaths == shiny_subpaths == {"results-kubernetes", "processed-kubernetes"}
 
 
 def test_uid_du_job_python_aligne_sur_le_volume_kubernetes():

@@ -1,6 +1,62 @@
 # Projet VRP (CVRP) : six méthodes de résolution
 
-## Lancer
+## Utiliser avec Docker (Windows et Linux)
+
+### Prérequis
+- Docker Desktop récent avec le moteur Linux et Docker Compose v2 sous Windows (WSL 2 recommandé),
+  ou Docker Engine et le plugin Docker Compose sous Linux.
+- Aucun Python local n'est nécessaire pour construire les images, lancer les tests ou exécuter les expériences.
+
+Depuis PowerShell ou un terminal Linux, à la racine du dépôt :
+
+```powershell
+docker version
+docker compose version
+docker compose --profile jobs build
+```
+
+Le service `shiny` utilise l'image R et écoute sur <http://localhost:3838>. Démarrer le tableau de bord :
+
+```powershell
+docker compose up -d shiny
+docker compose logs -f shiny
+```
+
+Les services `python-tests` et `python-experiments` utilisent l'image Python. Leurs commandes de test et
+d'expérience sont exécutées dans des conteneurs éphémères :
+
+```powershell
+docker compose run --rm python-tests
+
+# Préparer les instances et les contrôles de données
+docker compose run --rm python-experiments python main.py prepare
+
+# Exécuter les expériences (long : environ 45 minutes avec les paramètres ci-dessous)
+docker compose run --rm python-experiments python main.py run --time 60 --seeds 5
+
+# Facultatif : référence PyVRP pour X501, puis actualiser le tableau récapitulatif
+docker compose run --rm python-experiments python reference.py 120
+docker compose run --rm python-experiments python main.py summary
+
+# Générer les graphiques après avoir créé le résumé
+docker compose run --rm python-experiments python plots.py
+```
+
+`data/raw` est inclus dans l'image Python. `data/processed` et `data/results` sont montés depuis le dépôt :
+les fichiers produits restent donc disponibles après l'arrêt des conteneurs et sont visibles par Shiny en lecture
+seule. `prepare` régénère certains CSV et `run` réécrit les résultats d'expérience ; sauvegardez ou copiez
+ces fichiers avant de lancer ces commandes si vous souhaitez conserver leur état actuel.
+
+Arrêter les services sans supprimer les données :
+
+```powershell
+docker compose down
+```
+
+Ne pas ajouter `-v` si vous voulez garder les données. Les répertoires `data/processed` et `data/results`
+sont des répertoires locaux montés, pas des volumes Docker gérés par Compose.
+
+## Lancer localement avec Python
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
@@ -12,9 +68,8 @@ python reference.py 120                  # référence externe pour X501
 python main.py summary
 python plots.py
 ```
-`main.py run` réécrit les résultats. Ne pas utiliser la machine pendant les mesures.
-Testé sous Linux. La mesure de mémoire (module `resource`) ne fonctionne pas sous Windows natif :
-utiliser WSL ou Docker.
+`main.py run` réécrit les résultats. Ne pas utiliser la machine pendant les mesures. Le pic mémoire est mesuré
+avec `resource` sous Linux et `psutil` sous Windows.
 
 ## Données
 | Nom | Contenu | Référence pour le gap |

@@ -19,18 +19,22 @@ spec:
           envFrom: [{ configMapRef: { name: vrp-config } }]
           readinessProbe:
             httpGet: { path: /, port: 3838 }
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             httpGet: { path: /, port: 3838 }
             initialDelaySeconds: 30
             periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { cpu: "1", memory: 1Gi }
           volumeMounts:
-            - { name: data, mountPath: /data/results, subPath: results, readOnly: true }
-            - { name: data, mountPath: /data/processed, subPath: processed, readOnly: true }
+            - { name: data, mountPath: /data/results, subPath: results-kubernetes, readOnly: true }
+            - { name: data, mountPath: /data/processed, subPath: processed-kubernetes, readOnly: true }
       volumes:
         - name: data
           persistentVolumeClaim: { claimName: vrp-data }

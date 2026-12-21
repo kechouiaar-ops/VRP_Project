@@ -34,3 +34,41 @@ test_that("une tournée absente du CSV reste historique et n'est pas chargée co
   expect_true(all(grepl("^Historique", archived$Statut)))
   expect_null(load_best_routes("X-n1001-k43", "milp"))
 })
+
+test_that("performances_server affiche l'alerte multi-machines sur les instances principales", {
+  orig_load_summary <- load_summary
+  on.exit(assign("load_summary", orig_load_summary, envir = .GlobalEnv), add = TRUE)
+
+  assign("load_summary", function() {
+    data.frame(
+      instance = c("X501", "X501"),
+      algorithme = c("clarke_wright", "milp"),
+      methode = c("Clarke & Wright", "MILP (HiGHS)"),
+      distance_moy = c(71253, 494479),
+      machine = c("machine-A", "machine-B"),
+      stringsAsFactors = FALSE
+    )
+  }, envir = .GlobalEnv)
+
+  shiny::testServer(performances_server, {
+    session$setInputs(metric = "distance_moy", log = TRUE)
+    expect_false(is.null(output$machine_warning))
+    expect_match(as.character(output$machine_warning$html), "machines différentes")
+  })
+
+  assign("load_summary", function() {
+    data.frame(
+      instance = c("X501", "X-n1001-k43"),
+      algorithme = c("clarke_wright", "clarke_wright"),
+      methode = c("Clarke & Wright", "Clarke & Wright"),
+      distance_moy = c(71253, 77398),
+      machine = c("machine-A", "machine-A"),
+      stringsAsFactors = FALSE
+    )
+  }, envir = .GlobalEnv)
+
+  shiny::testServer(performances_server, {
+    session$setInputs(metric = "distance_moy", log = TRUE)
+    expect_null(output$machine_warning)
+  })
+})

@@ -22,8 +22,8 @@ spec:
             requests: { cpu: "1", memory: 1Gi }
             limits: { cpu: "2", memory: 3Gi }
           volumeMounts:
-            - { name: data, mountPath: /app/data/results, subPath: results }
-            - { name: data, mountPath: /app/data/processed, subPath: processed }
+                - { name: data, mountPath: /app/data/results, subPath: results-kubernetes }
+                - { name: data, mountPath: /app/data/processed, subPath: processed-kubernetes }
       volumes:
         - name: data
           persistentVolumeClaim: { claimName: vrp-data }

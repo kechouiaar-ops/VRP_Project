@@ -79,9 +79,12 @@ performances_ui <- function(id) {
 
 performances_server <- function(id) {
   moduleServer(id, function(input, output, session) {
-    output$bars <- plotly::renderPlotly({
+    main <- reactive({
       s <- load_summary()
-      s <- s[s$instance %in% MAIN_INSTANCES, ]
+      s[s$instance %in% MAIN_INSTANCES, ]
+    })
+    output$bars <- plotly::renderPlotly({
+      s <- main()
       s$valeur <- s[[input$metric]]
       validate(need(any(!is.na(s$valeur)), "Pas de valeur pour cet indicateur."))
       p <- plotly::plot_ly(s, x = ~methode, y = ~valeur, color = ~instance, type = "bar",
@@ -100,10 +103,7 @@ performances_server <- function(id) {
                      legend = list(orientation = "h", x = 0, y = 1.16))
     })
     output$machine_warning <- renderUI({
-      s <- load_summary()
-      wanted <- c(input$instances, if (isTRUE(input$mini)) grep("^mini", s$instance, value = TRUE))
-      s <- s[s$instance %in% wanted & s$algorithme %in% input$algos, ]
-      warning <- machine_comparison_warning(s)
+      warning <- machine_comparison_warning(main())
       if (is.null(warning)) return(NULL)
       div(class = "alert alert-warning", warning)
     })

@@ -1,7 +1,9 @@
 # GitHub, Docker, Jenkins, Kubernetes
 
-Statut de ce que l'équipe a testé : **les configurations sont contrôlées statiquement ; aucun build Docker,
-pipeline Jenkins ni déploiement Kubernetes n'a été exécuté ici.**
+Statut de validation : les images Docker ont été construites avec `docker compose --profile jobs build`,
+les tests Python ont réussi dans leur conteneur, Shiny a répondu HTTP 200 et le déploiement
+Kubernetes a été testé localement sur Docker Desktop Kubernetes. Le pipeline Jenkins et le
+déploiement sur un cluster distant n'ont pas été validés.
 
 ### État de validation et provenance des résultats
 - Le dépôt de projet est le dépôt Git situé à la racine `VRP_PROJECT` ; ne pas initialiser ni utiliser le dépôt parent vide.
@@ -30,7 +32,7 @@ Les résultats (`data/results`) sont versionnés pour que Jenkins et Docker voie
 
 ## 2. Docker
 ```bash
-docker compose build
+docker compose --profile jobs build
 docker compose run --rm python-tests         # lance les tests dans le conteneur
 docker compose up shiny                               # http://localhost:3838
 ```

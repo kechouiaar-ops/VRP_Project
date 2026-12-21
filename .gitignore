@@ -4,3 +4,6 @@ __pycache__/
 *.log
 .Rhistory
 .Rproj.user
+data/results_backup_*/
+*.bak
+pytest-report.xml

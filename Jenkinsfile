@@ -16,7 +16,7 @@ pipeline {
     stage('Tests et qualité Python') {
       agent { docker { image 'python:3.12-slim'; args '-u root' } }
       steps {
-        sh 'pip install -q -r requirements.txt flake8 pyyaml'
+        sh 'pip install -q -r requirements-dev.txt'
         sh 'flake8 python tests'
         sh 'python -m pytest -q tests --junitxml=pytest-report.xml'
       }
@@ -31,6 +31,7 @@ pipeline {
     stage('Test des conteneurs') {
       steps {
         sh 'docker run --rm ${PREFIX}vrp-python:${TAG} python -c "import numpy, highspy, pyvrp; print(\'ok\')"'
+        sh 'docker run --rm -v "$PWD/data:/data:ro" ${PREFIX}vrp-shiny:${TAG} Rscript -e "testthat::test_dir(\'/app/tests/testthat\', stop_on_failure=TRUE)"'
         sh '''
           docker rm -f vrp-smoke || true
           docker run -d --name vrp-smoke -v "$PWD/data/results:/data/results:ro" \
@@ -61,6 +62,7 @@ pipeline {
           sh 'sh kubernetes/seed-results.sh'
           sh 'sed "s#image: vrp-shiny:latest#image: ${PREFIX}vrp-shiny:${TAG}#" kubernetes/40-shiny.yaml | kubectl apply -f -'
           sh 'kubectl -n vrp rollout status deployment/vrp-shiny --timeout=180s'
+          sh 'kubectl -n vrp exec deploy/vrp-shiny -- test -s /data/results/synthese.csv'
         }
       }
     }

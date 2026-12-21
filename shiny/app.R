@@ -54,7 +54,7 @@ ui <- page_navbar(
     bg = "#f4f7fb",
     fg = "#172033"
   ),
-  navbar_options = navbar_options(underline = FALSE),
+  underline = FALSE,
   padding = "1.5rem",
   lang = "fr"
 )

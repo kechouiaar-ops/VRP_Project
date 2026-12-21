@@ -1,12 +1,16 @@
 # Développement local.
+#   docker compose --profile jobs build            toutes les images
 #   docker compose up shiny                       dashboard sur http://localhost:3838
 #   docker compose run --rm python-tests          tests Python
 #   docker compose run --rm python-experiments    expériences complètes (long)
 name: vrp
 services:
   python-tests:
-    build: { context: ., dockerfile: docker/python.Dockerfile }
-    image: vrp-python
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: test
+    image: vrp-python-test
     working_dir: /app
     command: ["python", "-m", "pytest", "-q", "tests"]
     volumes:
@@ -16,7 +20,10 @@ services:
 
   python-experiments:
     image: vrp-python
-    build: { context: ., dockerfile: docker/python.Dockerfile }
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+      target: runtime
     environment:
       TIME_LIMIT: "${TIME_LIMIT:-60}"
       SEEDS: "${SEEDS:-5}"

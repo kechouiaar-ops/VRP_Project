@@ -1,7 +1,8 @@
 # Image du dashboard R Shiny :  docker build -f docker/shiny.Dockerfile -t vrp-shiny .
 FROM rocker/r-ver:4.4.1
-RUN install2.r --error --skipinstalled shiny bslib DT plotly jsonlite \
-    && rm -rf /tmp/downloaded_packages
+COPY shiny/requirements-r.txt /tmp/requirements-r.txt
+RUN install2.r --error --skipinstalled $(tr -d '\r' < /tmp/requirements-r.txt) \
+    && rm -rf /tmp/downloaded_packages /tmp/requirements-r.txt
 WORKDIR /app
 COPY shiny/ /app/
 # Les résultats arrivent par un volume monté sur /data (jamais copiés dans l'image).
