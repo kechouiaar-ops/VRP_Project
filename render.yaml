@@ -1,0 +1,15 @@
+# Render Blueprint — RouteLab VRP Analytics (R Shiny)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: vrp-routelab-shiny
+    runtime: docker
+    dockerfilePath: ./docker/shiny.render.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: VRP_RESULTS_DIR
+        value: /data/results
+      - key: VRP_PROCESSED_DIR
+        value: /data/processed

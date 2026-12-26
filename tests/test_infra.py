@@ -75,3 +75,36 @@ def test_uid_du_job_python_aligne_sur_le_volume_kubernetes():
     assert "useradd --uid 1000 -m vrp" in text
     job = docs("kubernetes/30-python-job.yaml")[0]
     assert job["spec"]["template"]["spec"]["securityContext"]["fsGroup"] == 1000
+
+
+def test_render_dockerfile_et_blueprint_coherents():
+    dockerfile = ROOT / "docker" / "shiny.render.Dockerfile"
+    assert dockerfile.exists()
+    text = dockerfile.read_text(encoding="utf-8")
+
+    for src in re.findall(r"^COPY\s+(\S+)\s", text, re.M):
+        assert (ROOT / src).exists(), f"shiny.render.Dockerfile : {src} introuvable"
+
+    assert "COPY data/results /data/results" in text
+    assert "COPY data/processed /data/processed" in text
+    assert "0.0.0.0" in text
+    assert "Sys.getenv('PORT'" in text
+    assert "USER vrp" in text
+    assert "p3m.dev" in text
+
+    dockerignore_lines = {
+        line.strip()
+        for line in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    }
+    assert "data/results" not in dockerignore_lines
+    assert "data/processed" not in dockerignore_lines
+
+    blueprint = yaml.safe_load((ROOT / "render.yaml").read_text(encoding="utf-8"))
+    service = blueprint["services"][0]
+    assert service["runtime"] == "docker"
+    assert (ROOT / service["dockerfilePath"].lstrip("./")).resolve() == dockerfile.resolve()
+    env_keys = {e["key"]: e["value"] for e in service["envVars"]}
+    assert env_keys["VRP_RESULTS_DIR"] == "/data/results"
+    assert env_keys["VRP_PROCESSED_DIR"] == "/data/processed"
+

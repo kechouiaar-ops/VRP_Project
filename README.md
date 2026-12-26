@@ -128,3 +128,9 @@ Rscript -e "shiny::runApp('shiny')"          # depuis la racine du projet
 ```
 Le dashboard lit `data/results` et `data/processed` (variables `VRP_RESULTS_DIR` et `VRP_PROCESSED_DIR`
 pour changer les dossiers, utiles avec Docker). Tests R : `Rscript -e "testthat::test_dir('shiny/tests/testthat')"`.
+
+## Déploiement sur Render (Docker)
+Le fichier `docker/shiny.render.Dockerfile` et le Blueprint `render.yaml` préparent le dashboard Shiny pour Render :
+- Emprunte les paquets R binaires précompilés (Posit Public Package Manager `p3m.dev`) pour limiter le temps et la mémoire de build.
+- Embarque `data/results` et `data/processed` dans `/data/results` et `/data/processed` (sans modifier `docker/shiny.Dockerfile` ni Kubernetes).
+- Écoute sur `0.0.0.0` et lit dynamiquement la variable d'environnement `PORT` (défaut `3838`) en tant qu'utilisateur non-root (`vrp`).
